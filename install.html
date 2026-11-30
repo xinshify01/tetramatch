@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方块物语 · 扫码安装</title>
+<style>
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#e8edf7;
+    background:radial-gradient(900px 600px at 20% -10%,#1c2b4e 0%,transparent 60%),
+               radial-gradient(800px 500px at 110% 110%,#123a3a 0%,transparent 55%),
+               linear-gradient(160deg,#0c101f,#141d33);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}
+  .card{max-width:430px;width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);
+    border-radius:20px;padding:26px 22px;text-align:center;}
+  h1{font-family:KaiTi,STKaiti,serif;font-size:42px;margin:0 0 6px;letter-spacing:.12em;font-weight:700;
+    background:linear-gradient(120deg,#9fe8ff,#4fd6c2 45%,#f2c14e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:#8fa0bd;font-size:12px;letter-spacing:.25em;margin-bottom:20px;}
+  .btn{display:block;margin:12px auto 0;padding:14px 18px;border-radius:14px;min-width:220px;max-width:280px;
+    background:linear-gradient(135deg,rgba(79,214,194,.92),rgba(90,162,232,.92));
+    color:#08221f;font-weight:700;font-size:16px;text-decoration:none;}
+  .btn.ghost{background:rgba(255,255,255,.07);color:#e8edf7;border:1px solid rgba(255,255,255,.14);
+    font-weight:400;font-size:14px;}
+  .tip{color:#8fa0bd;font-size:12.5px;line-height:1.8;margin-top:14px;text-align:left;}
+  .sec{margin-top:18px;padding-top:16px;border-top:1px dashed rgba(255,255,255,.14);}
+  b{color:#cfe3f5;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>方块物语</h1>
+  <div class="sub">TETRA × MATCH · 扫码安装</div>
+
+  <div id="android-sec">
+    <a class="btn" href="tetramatch.apk">下载 APK 并安装</a>
+    <div class="tip">下载完成后点开文件安装；系统提示「未知来源」时选择<b>允许</b>。只需安装一次，之后完全离线可玩。</div>
+  </div>
+
+  <div class="sec">
+    <a class="btn ghost" href="index.html">浏览器直接开玩（不安装）</a>
+    <div class="tip" id="ios-tip">iPhone 用户：请用 <b>Safari</b> 打开本页 → 点底部「分享」→「添加到主屏幕」，即可像 App 一样全屏运行、离线可玩。</div>
+    <div class="tip">本页由你的电脑提供（局域网模式）：手机需与电脑连<b>同一个 WiFi</b>，电脑上服务窗口关闭后本页即失效。想随时随地扫码安装，把本目录发布到公网托管后替换二维码即可（见《使用说明》）。</div>
+  </div>
+</div>
+<script>
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  document.getElementById('android-sec').innerHTML =
+    '<div class="tip" style="font-size:14px;color:#cfe3f5;text-align:left">iOS 不能直接安装 APK，请按下面三步：<br>' +
+    '① 用 <b>Safari</b> 打开本页（微信内打开请点右上角「在 Safari 中打开」）<br>' +
+    '② 点浏览器底部「分享」→ 选「添加到主屏幕」<br>' +
+    '③ 桌面出现「方块物语」图标，点开即全屏运行</div>';
+}
+</script>
+</body>
+</html>
