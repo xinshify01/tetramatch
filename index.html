@@ -126,6 +126,10 @@ body {
   grid-template-areas: "left board right";
   grid-template-columns: 200px minmax(0, 1fr) 180px;
 }
+#play-grid.nopv {
+  grid-template-areas: "left board";
+  grid-template-columns: 200px minmax(0, 1fr);
+}
 #side-left { grid-area: left; }
 #side-right { grid-area: right; }
 #board-wrap {
@@ -220,6 +224,13 @@ body {
   #touchbar { display: flex; }
   #touchbar button { width: 46px; height: 46px; font-size: 18px; }
   .game-sub { letter-spacing: .18em; }
+}
+@media (max-width: 780px) {
+  #play-grid.nopv {
+    grid-template-areas: "board" "left";
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
 }
 @media (hover: none) { #touchbar { display: flex; } }
 
@@ -533,15 +544,17 @@ var TM = (function () {
   /* ---------- 存档 ---------- */
   var SAVE_KEY = 'tmsave.v1';
   function defaultSave() {
-    return { unlocked: 1, stars: {}, best: {}, settings: { mute: false, ghost: true, music: true } };
+    return { unlocked: 1, stars: {}, best: {}, settings: { mute: false, ghost: true, preview: true, music: true } };
   }
   function loadSave() {
     if (typeof localStorage === 'undefined') return defaultSave();
     try {
       var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (s && s.unlocked) {
-        if (!s.settings) s.settings = { mute: false, ghost: true, music: true };
+        if (!s.settings) s.settings = { mute: false, ghost: true, preview: true, music: true };
         if (s.settings.music === undefined) s.settings.music = true;
+        if (s.settings.preview === undefined) s.settings.preview = true;
+        if (s.settings.ghost === undefined) s.settings.ghost = true;
         return s;
       }
     } catch (e) {}
@@ -1119,7 +1132,7 @@ var G = { mode: 'boot' };
    ============================================================ */
 var R = {};
 (function () {
-  R.cv = null; R.ctx = null; R.cell = 30; R.dpr = 1;
+  R.cv = null; R.ctx = null; R.cell = 30; R.dpr = 1; R.ghostOpt = true;
   R.parts = []; R.pops = [];
   R.titleCv = null; R.titleCtx = null; R.tfx = [];
   R.nextCv = null; R.nextCtx = null;
@@ -1303,7 +1316,7 @@ var R = {};
       var cells = TM.ROT[G.cur.type][G.cur.rot];
       var gy2 = G.cur.y;
       while (!TM.collides(G.board, cells, G.cur.x, gy2 + 1)) gy2++;
-      var ghost = TM.loadSave().settings.ghost !== false;
+      var ghost = R.ghostOpt !== false;
       if (ghost && gy2 > G.cur.y) {
         ctx.save();
         ctx.globalAlpha = 0.28;
@@ -1476,6 +1489,16 @@ var R = {};
   var save = TM.loadSave();
   AU.setMute(!!save.settings.mute);
   AU.setMusic(save.settings.music !== false);
+  R.ghostOpt = save.settings.ghost !== false;
+
+  function applyPreview() {
+    var on = save.settings.preview !== false;
+    var sr = $('side-right');
+    if (sr) sr.classList.toggle('hidden', !on);
+    var pg = $('play-grid');
+    if (pg) pg.classList.toggle('nopv', !on);
+    if (cur === 'scr-play') R.layout();
+  }
   var cur = 'scr-title';
   var dlgOpen = false;
   var lastTs = 0;
@@ -1650,6 +1673,8 @@ var R = {};
       '<h3 class="dlg-name">设 置</h3>' +
       '<label class="opt"><input type="checkbox" id="opt-mute"' + (save.settings.mute ? ' checked' : '') + '> 音效</label>' +
       '<label class="opt"><input type="checkbox" id="opt-music"' + (save.settings.music !== false ? ' checked' : '') + '> 背景音乐</label>' +
+      '<label class="opt"><input type="checkbox" id="opt-preview"' + (save.settings.preview !== false ? ' checked' : '') + '> 预告窗口（右侧小窗）</label>' +
+      '<label class="opt"><input type="checkbox" id="opt-ghost"' + (save.settings.ghost !== false ? ' checked' : '') + '> 落点影子</label>' +
       '<label class="opt"><input type="checkbox" id="opt-ghost"' + (save.settings.ghost !== false ? ' checked' : '') + '> 落点预览（幽灵）</label>' +
       '<button id="opt-reset" class="btn danger">重置全部进度</button>';
     showDialog(html, [{ label: '关 闭', cls: 'primary', fn: closeDlg }]);
@@ -1661,6 +1686,16 @@ var R = {};
     $('opt-music').onchange = function () {
       save.settings.music = this.checked;
       AU.setMusic(this.checked);
+      TM.writeSave(save);
+    };
+    $('opt-preview').onchange = function () {
+      save.settings.preview = this.checked;
+      TM.writeSave(save);
+      applyPreview();
+    };
+    $('opt-ghost').onchange = function () {
+      save.settings.ghost = this.checked;
+      R.ghostOpt = this.checked;
       TM.writeSave(save);
     };
     $('opt-ghost').onchange = function () {
@@ -1819,6 +1854,7 @@ var R = {};
   window.addEventListener('resize', function () { if (cur === 'scr-play') R.layout(); });
 
   /* ---------- 启动 ---------- */
+  applyPreview();
   bindTouch();
   refreshTitle();
   show('scr-title');
