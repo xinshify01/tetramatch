@@ -1,6 +1,6 @@
 /* 方块物语 PWA Service Worker：缓存优先，安装后离线可玩。
    发新版本时：把 CACHE 版本号 +1（如 tmsw-v2），客户端会自动换新缓存。 */
-const CACHE = 'tmsw-v2';
+const CACHE = 'tmsw-v3';
 const ASSETS = [
   './',
   './index.html',
